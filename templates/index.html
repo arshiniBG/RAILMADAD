@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailCare - Premium Train Complaint System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --teal-50: #f0fdfa;
+            --teal-100: #ccfbf1;
+            --teal-200: #99f6e4;
+            --teal-300: #5eead4;
+            --teal-400: #2dd4bf;
+            --teal-500: #14b8a6;
+            --teal-600: #0d9488;
+            --teal-700: #0f766e;
+            --teal-800: #115e59;
+            --lavender-50: #faf5ff;
+            --lavender-100: #f3e8ff;
+            --lavender-200: #e9d5ff;
+            --lavender-300: #d8b4fe;
+            --lavender-400: #c084fc;
+            --lavender-500: #a855f7;
+            --lavender-600: #9333ea;
+            --lavender-700: #7e22ce;
+            --gold: #d4af37;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            overflow-x: hidden;
+        }
+
+        .hero-carousel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+        }
+
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 118, 110, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fade-in {
+            animation: fadeIn 1.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--teal-300), var(--lavender-400), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(126, 34, 206, 0.3);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--teal-400);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--teal-600), var(--lavender-600));
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(126, 34, 206, 0.4);
+        }
+
+        .success-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .success-modal.active {
+            display: flex;
+        }
+
+        .success-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+            animation: scaleIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 3;
+            stroke: var(--teal-600);
+            stroke-miterlimit: 10;
+            margin: 0 auto 1rem;
+            box-shadow: inset 0px 0px 0px var(--teal-600);
+            animation: fill 0.4s ease-in-out 0.4s forwards, scale 0.3s ease-in-out 0.9s both;
+        }
+
+        .checkmark-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 3;
+            stroke-miterlimit: 10;
+            stroke: var(--teal-600);
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .checkmark-check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes fill {
+            100% { box-shadow: inset 0px 0px 0px 30px var(--teal-600); }
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: white;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar {
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--teal-300);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .footer-link {
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--teal-300);
+        }
+
+        .complaint-category {
+            background: linear-gradient(135deg, var(--teal-100), var(--lavender-100));
+            color: var(--teal-700);
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .email-status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .email-status.success {
+            background-color: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+        
+        .email-status.warning {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+        }
+
+        /* Floating Chatbot Styles */
+        .chatbot-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-600), var(--lavender-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 9998;
+            border: 3px solid white;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(126, 34, 206, 0.5);
+        }
+
+        .chatbot-button i {
+            color: white;
+            font-size: 30px;
+        }
+
+        .chatbot-popup {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+
+        .chatbot-popup.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, var(--teal-600), var(--lavender-600));
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chatbot-header i {
+            font-size: 1.5rem;
+        }
+
+        .close-chat {
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .close-chat:hover {
+            transform: scale(1.2);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--teal-500), var(--teal-600));
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chatbot-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-input input:focus {
+            border-color: var(--teal-400);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .chatbot-input button {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal-600), var(--lavender-600));
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-input button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.3);
+        }
+
+        .chatbot-input button i {
+            font-size: 1.2rem;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 15px;
+            border-bottom-left-radius: 5px;
+            align-self: flex-start;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.6;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* Notification badge */
+        .chatbot-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gold);
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        /* Quick reply buttons */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 0;
+        }
+
+        .quick-reply {
+            background: var(--teal-100);
+            color: var(--teal-700);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .quick-reply:hover {
+            background: var(--teal-200);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden data containers for Flask to populate -->
+    <div style="display:none;">
+        <span data-prediction="text">{{ text_pred }}</span>
+        <span data-prediction="image">{{ image_pred }}</span>
+        <span data-prediction="final">{{ final_pred }}</span>
+        <span data-reference="{{ reference_id }}"></span>
+        <span data-valid="{{ predictions_match }}"></span>
+        <span data-email-sent="{{ email_sent }}"></span>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar fixed top-0 left-0 right-0 z-50 py-4" style="background: rgba(15, 118, 110, 0.95); backdrop-filter: blur(20px);">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#" class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-violet-500 flex items-center justify-center">
+                        <i class="fas fa-train text-white text-xl"></i>
+                    </div>
+                    <span class="heading-font text-2xl font-bold text-white">RailCare</span>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-white hover:text-teal-200">Home</a>
+                    <a href="#features" class="nav-link text-white hover:text-teal-200">Features</a>
+                    <a href="#categories" class="nav-link text-white hover:text-teal-200">Categories</a>
+                    <a href="#process" class="nav-link text-white hover:text-teal-200">Process</a>
+                    <a href="#contact" class="nav-link text-white hover:text-teal-200">Contact</a>
+                    <button onclick="openComplaintForm()" class="btn-primary px-6 py-2 rounded-full text-white font-semibold">
+                        <i class="fas fa-plus mr-2"></i>New Complaint
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden text-white text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="md:hidden mt-4 hidden bg-white/10 backdrop-blur-md rounded-xl p-4">
+                <div class="flex flex-col space-y-4">
+                    <a href="#home" class="nav-link text-white hover:text-teal-200">Home</a>
+                    <a href="#features" class="nav-link text-white hover:text-teal-200">Features</a>
+                    <a href="#categories" class="nav-link text-white hover:text-teal-200">Categories</a>
+                    <a href="#process" class="nav-link text-white hover:text-teal-200">Process</a>
+                    <a href="#contact" class="nav-link text-white hover:text-teal-200">Contact</a>
+                    <button onclick="openComplaintForm()" class="btn-primary px-6 py-2 rounded-full text-white font-semibold">
+                        New Complaint
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen overflow-hidden pt-16">
+        <!-- Background Carousel -->
+        <div class="hero-carousel">
+            <div class="carousel-slide active" style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('../static/images/indian-railway-station.jpg');"></div>
+            <div class="carousel-slide" style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('../static/images/people-watching-as-train-approaches.jpg');"></div>
+            <div class="carousel-slide" style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('../static/images/pexels-farlight-3050368.jpg');"></div>
+            <div class="carousel-slide" style="background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('../static/images/pexels-nirjonnakib-28972048.jpg');"></div>
+        </div>
+
+        <!-- Content Container -->
+        <div class="relative z-10 container mx-auto px-6 py-12 min-h-screen flex items-center">
+            <div class="grid lg:grid-cols-2 gap-12 w-full items-center">
+                <!-- Left Content -->
+                <div class="text-white fade-in">
+                    <h1 class="heading-font text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                        Your Voice<br/>
+                        <span style="color: var(--lavender-400) ;">Matters</span>
+                    </h1>
+                    <p class="text-xl lg:text-2xl mb-8 leading-relaxed" style="color: var(--teal-100);">
+                        Powered by AI: Text & Image Analysis for Accurate Complaint Categorization.
+                    </p>
+                    <div class="flex gap-6 mb-12">
+                        <div>
+                            <div class="stat-number">24/7</div>
+                            <p class="text-sm uppercase tracking-wider" style="color: var(--teal-200);">Support</p>
+                        </div>
+                        <div>
+                            <div class="stat-number">98%</div>
+                            <p class="text-sm uppercase tracking-wider" style="color: var(--teal-200);">Accuracy</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Complaint Form -->
+                <div id="complaintFormContainer" class="glassmorphism rounded-3xl p-8 lg:p-10 fade-in">
+                    <h2 class="heading-font text-3xl font-bold text-white mb-6">File Your Complaint</h2>
+                    <form id="complaintForm" method="POST" enctype="multipart/form-data" action="/" class="space-y-6">
+                        <!-- Name Field -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-2 uppercase tracking-wide">
+                                Your Name <span class="text-red-400">*</span>
+                            </label>
+                            <input 
+                                type="text"
+                                name="name"
+                                id="name"
+                                required
+                                placeholder="Enter your full name"
+                                value="{{ name }}"
+                                class="w-full p-4 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:bg-white/30 transition-all"
+                            >
+                        </div>
+
+                        <!-- Email Field -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-2 uppercase tracking-wide">
+                                Email Address <span class="text-red-400">*</span>
+                            </label>
+                            <input 
+                                type="email"
+                                name="email"
+                                id="email"
+                                required
+                                placeholder="you@example.com"
+                                value="{{ email }}"
+                                class="w-full p-4 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:bg-white/30 transition-all"
+                            >
+                        </div>
+
+                        <!-- Complaint Description -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-2 uppercase tracking-wide">
+                                Describe Your Complaint <span class="text-red-400">*</span>
+                            </label>
+                            <textarea 
+                                name="complaint_text"
+                                id="complaint_text"
+                                required
+                                rows="5"
+                                placeholder="Describe your issue in detail (e.g., dirty toilets, broken seats, food quality issues)..."
+                                class="w-full p-4 bg-white/20 border border-white/30 rounded-xl text-white placeholder-white/60 focus:bg-white/30 transition-all resize-none"
+                            ></textarea>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-2 uppercase tracking-wide">Upload Image</label>
+                            <div class="relative">
+                                <input 
+                                    type="file"
+                                    name="image"
+                                    id="image"
+                                    accept="image/*"
+                                    class="w-full p-4 bg-white/20 border border-white/30 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700 file:cursor-pointer"
+                                >
+                            </div>
+                            <p class="text-teal-200 text-sm mt-2">Upload an image for better categorization accuracy</p>
+                        </div>
+
+                        <button 
+                            type="submit"
+                            class="btn-primary w-full py-4 rounded-xl text-white font-semibold text-lg uppercase tracking-wider"
+                        >
+                            <i class="fas fa-paper-plane mr-2"></i>Submit Complaint
+                        </button>
+                        
+                        <p class="text-teal-200 text-sm text-center mt-4">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            A confirmation email will be sent to you with reference ID
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-gradient-to-br from-teal-50 to-lavender-50">
+        <div class="container mx-auto px-6">
+            <h2 class="heading-font text-5xl font-bold text-center mb-4">
+                <span style="color: var(--teal-600);">AI-Powered Features</span>
+            </h2>
+            <p class="text-center text-gray-600 text-xl mb-16 max-w-2xl mx-auto">
+                Advanced machine learning models for precise complaint categorization
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="feature-card bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center">
+                        <i class="fas fa-font text-white text-2xl"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold mb-4" style="color: var(--teal-700);">Text Analysis</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        NLP model analyzes complaint text for precise categorization
+                    </p>
+                </div>
+
+                <div class="feature-card bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center">
+                        <i class="fas fa-image text-white text-2xl"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold mb-4" style="color: var(--lavender-700);">Image Recognition</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        CNN model analyzes uploaded images for visual evidence
+                    </p>
+                </div>
+
+                <div class="feature-card bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-2xl"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold mb-4" style="color: var(--teal-700);">Smart Fusion</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Combines text and image analysis for maximum accuracy in complaint categorization
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complaint Categories Section -->
+    <section id="categories" class="py-24 bg-gradient-to-br from-teal-900 to-teal-500 text-white">
+        <div class="container mx-auto px-6">
+            <h2 class="heading-font text-5xl font-bold text-center mb-4">AI Detection Categories</h2>
+            <p class="text-center text-teal-200 text-xl mb-16 max-w-2xl mx-auto">
+                Our models automatically detect and categorize complaints into 6 predefined categories
+            </p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-broom text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Cleanliness</h4>
+                    <p class="text-teal-100 text-sm">Dirty coaches, stations, litter issues</p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-toilet text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Toilets</h4>
+                    <p class="text-teal-100 text-sm">Unclean or non-functional toilets</p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-droplet text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Water</h4>
+                    <p class="text-teal-100 text-sm">Water quality, availability, pricing</p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-plug text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Electrical</h4>
+                    <p class="text-teal-100 text-sm">Plug points, fans, lights issues</p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-chair text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Seats</h4>
+                    <p class="text-teal-100 text-sm">Broken seats, comfort issues</p>
+                </div>
+
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all flex flex-col items-center text-center">
+                    <i class="fas fa-utensils text-teal-200 text-2xl mb-3"></i>
+                    <h4 class="heading-font text-xl font-bold mb-2">Food</h4>
+                    <p class="text-teal-100 text-sm">Food quality, service, pricing</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section -->
+    <section id="process" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="heading-font text-5xl font-bold text-center mb-4">
+                <span style="color: var(--teal-600);">How Our AI Works</span>
+            </h2>
+            <p class="text-center text-gray-600 text-xl mb-16 max-w-2xl mx-auto">
+                Real-time complaint processing using trained machine learning models
+            </p>
+
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-white text-2xl font-bold">1</div>
+                    <h4 class="heading-font text-xl font-bold mb-3" style="color: var(--teal-700);">Input</h4>
+                    <p class="text-gray-600">Submit complaint text and image</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center text-white text-2xl font-bold">2</div>
+                    <h4 class="heading-font text-xl font-bold mb-3" style="color: var(--lavender-700);">Text Analysis</h4>
+                    <p class="text-gray-600">Text NLP model processes text</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-white text-2xl font-bold">3</div>
+                    <h4 class="heading-font text-xl font-bold mb-3" style="color: var(--teal-700);">Image Analysis</h4>
+                    <p class="text-gray-600">Image CNN model analyzes images</p>
+                </div>
+
+                <div class="text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center text-white text-2xl font-bold">4</div>
+                    <h4 class="heading-font text-xl font-bold mb-3" style="color: var(--lavender-700);">Result</h4>
+                    <p class="text-gray-600">AI combines predictions for final category</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-gradient-to-br from-teal-800 to-teal-900 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div>
+                    <a href="#" class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-violet-500 flex items-center justify-center">
+                            <i class="fas fa-train text-white text-xl"></i>
+                        </div>
+                        <span class="heading-font text-2xl font-bold">RailCare</span>
+                    </a>
+                    <p class="text-teal-200 mb-4">
+                        AI-powered railway complaint management system for better passenger experiences.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="heading-font text-xl font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="footer-link text-teal-200 hover:text-white flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i>Home</a></li>
+                        <li><a href="#features" class="footer-link text-teal-200 hover:text-white flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i>Features</a></li>
+                        <li><a href="#categories" class="footer-link text-teal-200 hover:text-white flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i>Categories</a></li>
+                        <li><a href="#process" class="footer-link text-teal-200 hover:text-white flex items-center"><i class="fas fa-chevron-right mr-2 text-xs"></i>Process</a></li>
+                    </ul>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h4 class="heading-font text-xl font-bold mb-6">Categories</h4>
+                    <ul class="space-y-3">
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Cleanliness</span></li>
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Toilets</span></li>
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Water</span></li>
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Electrical</span></li>
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Food</span></li>
+                        <li><span class="footer-link text-teal-200 flex items-center"><i class="fas fa-circle text-xs mr-2"></i>Seats</span></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="heading-font text-xl font-bold mb-6">Contact Us</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope text-teal-300 mt-1 mr-3"></i>
+                            <span class="text-teal-200">support@railcare.com</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-phone text-teal-300 mt-1 mr-3"></i>
+                            <span class="text-teal-200">1800-123-RAIL (7245)</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-teal-300 mt-1 mr-3"></i>
+                            <span class="text-teal-200">Railway Board Complex, New Delhi</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="border-t border-teal-700 mt-8 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-teal-300 text-sm mb-4 md:mb-0">
+                        © 2024 RailCare AI Complaint System. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="footer-link text-teal-300 hover:text-white text-sm">Privacy Policy</a>
+                        <a href="#" class="footer-link text-teal-300 hover:text-white text-sm">Terms of Service</a>
+                        <a href="#" class="footer-link text-teal-300 hover:text-white text-sm">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Chatbot Button -->
+    <div class="chatbot-button" onclick="toggleChatbot()">
+        <i class="fas fa-robot"></i>
+        <span class="chatbot-badge" id="chatbotBadge">1</span>
+    </div>
+
+    <!-- Chatbot Popup -->
+    <div class="chatbot-popup" id="chatbotPopup">
+        <div class="chatbot-header">
+            <h3>
+                <i class="fas fa-robot"></i>
+                RailCare AI Assistant
+            </h3>
+            <i class="fas fa-times close-chat" onclick="toggleChatbot()"></i>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot-message">
+                👋 Hello! I'm your RailCare AI Assistant. How can I help you today?
+            </div>
+            <div class="quick-replies">
+                <button class="quick-reply" onclick="sendQuickReply('How to file a complaint?')">📝 File complaint</button>
+                <button class="quick-reply" onclick="sendQuickReply('What are the complaint categories?')">📋 Categories</button>
+                <button class="quick-reply" onclick="sendQuickReply('Track my complaint status')">🔍 Track status</button>
+                <button class="quick-reply" onclick="sendQuickReply('Contact customer support')">📞 Contact</button>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatUserInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="flex flex-col items-center text-center">
+            <div class="loader mb-6"></div>
+            <h3 class="text-white text-2xl heading-font font-bold mb-2">AI Processing Your Complaint</h3>
+            <div class="mt-4 text-white/80 text-sm" id="loadingProgress">Initializing AI models...</div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="success-modal">
+        <div class="success-content">
+            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+            <h3 class="heading-font text-3xl font-bold mb-4" style="color: var(--teal-700);">Complaint Submitted!</h3>
+            
+            <!-- Email Status -->
+            <div id="emailStatus" class="email-status mb-4 hidden">
+                <!-- Will be filled by JavaScript -->
+            </div>
+            
+            <!-- AI Analysis Results -->
+            <div class="space-y-4 mb-6">
+                <div class="text-left">
+                    <p class="text-sm text-gray-500">Text Analysis Result:</p>
+                    <div id="textPrediction" class="complaint-category"></div>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm text-gray-500">Image Analysis Result:</p>
+                    <div id="imagePrediction" class="complaint-category"></div>
+                </div>
+                <div class="text-left">
+                    <p class="text-sm text-gray-500">Final AI Decision:</p>
+                    <div id="finalPrediction" class="complaint-category text-xl"></div>
+                </div>
+            </div>
+
+            <p class="text-gray-600 mb-6">Reference ID: <span class="font-bold" id="referenceId"></span></p>
+            <button onclick="closeModal()" class="btn-primary px-8 py-3 rounded-full text-white font-semibold">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Carousel functionality
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const totalSlides = slides.length;
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % totalSlides;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(nextSlide, 5000);
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('#mobileMenu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Scroll to form function
+        function openComplaintForm() {
+            document.getElementById('complaintFormContainer').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'center'
+            });
+            document.getElementById('complaint_text').focus();
+        }
+
+        // Chatbot functionality
+        function toggleChatbot() {
+            const popup = document.getElementById('chatbotPopup');
+            const badge = document.getElementById('chatbotBadge');
+            popup.classList.toggle('active');
+            // Hide badge when chatbot is opened
+            if (popup.classList.contains('active')) {
+                badge.style.display = 'none';
+            } else {
+                badge.style.display = 'flex';
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendQuickReply(message) {
+            document.getElementById('chatUserInput').value = message;
+            sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatUserInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/chatbot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Remove typing indicator
+                removeTypingIndicator();
+                
+                // Add bot response
+                addMessage(data.reply, 'bot');
+
+                // Auto-scroll to bottom
+                scrollToBottom();
+
+            } catch (error) {
+                console.error('Chatbot error:', error);
+                removeTypingIndicator();
+                addMessage('Sorry, I\'m having trouble connecting. Please try again.', 'bot');
+            }
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Initialize chatbot with welcome message and hide badge after first message
+        setTimeout(() => {
+            const badge = document.getElementById('chatbotBadge');
+            badge.style.display = 'flex';
+        }, 1000);
+
+        // Form submission with real AI processing
+        const form = document.getElementById('complaintForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const successModal = document.getElementById('successModal');
+        const loadingProgress = document.getElementById('loadingProgress');
+
+        const progressMessages = [
+            'Initializing AI models...',
+            'Analyzing complaint text...',
+            'Processing uploaded image...',
+            'Running neural network inference...',
+            'Combining text and image results...',
+            'Generating final categorization...'
+        ];
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validate required fields
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const complaint = document.getElementById('complaint_text').value.trim();
+            
+            if (!name || !email || !complaint) {
+                alert('Please fill all required fields: Name, Email, and Complaint Description');
+                return;
+            }
+            
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            // Show loading overlay
+            loadingOverlay.classList.add('active');
+            
+            let progressIndex = 0;
+            const progressInterval = setInterval(() => {
+                if (progressIndex < progressMessages.length) {
+                    loadingProgress.textContent = progressMessages[progressIndex];
+                    progressIndex++;
+                }
+            }, 800);
+
+            try {
+                // Create FormData and submit
+                const formData = new FormData(form);
+                
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                // Clear interval and hide loading
+                clearInterval(progressInterval);
+                loadingOverlay.classList.remove('active');
+                
+                if (response.ok) {
+                    // Parse the HTML response to get predictions
+                    const html = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Extract predictions from Flask response
+                    const textPred = doc.querySelector('[data-prediction="text"]')?.textContent || 
+                                    doc.querySelector('[id*="text_pred"]')?.textContent || 
+                                    'Not available';
+                    
+                    const imagePred = doc.querySelector('[data-prediction="image"]')?.textContent || 
+                                     doc.querySelector('[id*="image_pred"]')?.textContent || 
+                                     'No image uploaded';
+                    
+                    const finalPred = doc.querySelector('[data-prediction="final"]')?.textContent || 
+                                     doc.querySelector('[id*="final_pred"]')?.textContent || 
+                                     'Analysis failed';
+                    
+                    // Extract reference ID from backend
+                    const referenceId = doc.querySelector('[data-reference]')?.getAttribute('data-reference') || '';
+                    
+                    // Check email status
+                    const emailSent = doc.querySelector('[data-email-sent]')?.textContent === 'True';
+                    const emailStatusDiv = document.getElementById('emailStatus');
+                    
+                    // Update modal with actual predictions from backend
+                    document.getElementById('textPrediction').textContent = textPred;
+                    document.getElementById('imagePrediction').textContent = imagePred;
+                    document.getElementById('finalPrediction').textContent = finalPred;
+                    
+                    // Display reference ID
+                    document.getElementById('referenceId').textContent = referenceId || 'Not generated (predictions don\'t match)';
+                    
+                    // Show email status
+                    if (emailSent) {
+                        emailStatusDiv.innerHTML = `
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <span>Email could not be sent, but your complaint was submitted</span>
+                            </div>
+                        `;
+                        emailStatusDiv.className = 'email-status success mb-4';
+                        emailStatusDiv.classList.remove('hidden');
+                    } else if (referenceId) {
+                        emailStatusDiv.innerHTML = `
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                <span>Confirmation email sent to ${email}</span>
+                                </div>
+                        `;
+                        emailStatusDiv.className = 'email-status success mb-4';
+                        emailStatusDiv.classList.remove('hidden');
+                    } else {
+                        emailStatusDiv.classList.add('hidden');
+                    }
+                    
+                    // Show success modal
+                    successModal.classList.add('active');
+                    
+                    // Reset form
+                    form.reset();
+                    
+                } else {
+                    throw new Error('Server response not OK');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                clearInterval(progressInterval);
+                loadingOverlay.classList.remove('active');
+                
+                alert('An error occurred while submitting your complaint. Please try again.');
+            }
+        });
+
+        function closeModal() {
+            successModal.classList.remove('active');
+        }
+
+        // Close modal on outside click
+        successModal.addEventListener('click', function(e) {
+            if (e.target === successModal) {
+                closeModal();
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Close chatbot when clicking outside (optional)
+        document.addEventListener('click', function(event) {
+            const chatbot = document.getElementById('chatbotPopup');
+            const button = document.querySelector('.chatbot-button');
+            
+            if (!chatbot.contains(event.target) && !button.contains(event.target) && chatbot.classList.contains('active')) {
+                toggleChatbot();
+            }
+        });
+    </script>
+</body>
+</html>
